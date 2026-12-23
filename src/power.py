@@ -15,7 +15,7 @@ from scipy.stats import mannwhitneyu, norm
 from train import R, SEED
 
 AUCS = [0.60, 0.65, 0.70, 0.75, 0.80]
-PREV = 0.45          # responder share across the 4 cohorts (153/337)
+PREV = 0.45          # assumed responder share (observed across the 4 cohorts: 100/214 = 0.47)
 N_SIM, ALPHA = 2000, 0.05
 STUDIES = {"GSE138746 discovery (63, 22 R)": (63, 22), "ETN arm (34, 11 R)": (34, 11),
            "3 blood cohorts pooled (151, 78 R)": (151, 78)}

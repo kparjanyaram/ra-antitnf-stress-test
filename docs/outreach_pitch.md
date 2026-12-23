@@ -13,7 +13,7 @@ blood) and 2 platforms (RNA-seq, microarray):
 - leakage-free repeated nested cross-validation with permutation nulls;
 - paired comparison of serostatus vs immune-cell composition vs pathway activity;
 - tissue and platform transfer tests, including leave-one-cohort-out;
-- pre-specified, training-free tests of a neutrophil-to-lymphocyte proxy and a published 39-gene signature;
+- training-free, fixed-direction tests of a neutrophil-to-lymphocyte proxy and a published 39-gene signature;
 - calibration and decision-curve analysis.
 
 ## What I found

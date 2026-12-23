@@ -1,4 +1,4 @@
-"""Calibration + decision-curve analysis for the one pre-specified blood score (NLR proxy).
+"""Calibration + decision-curve analysis for the one fixed-direction blood score (NLR proxy).
 
 Leave-one-cohort-out over the 3 blood cohorts: a 1-feature logistic regression maps the within-cohort-z NLR proxy to a
 probability on two cohorts and is applied to the third, so every probability is out-of-cohort.

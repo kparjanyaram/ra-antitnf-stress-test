@@ -42,7 +42,7 @@ flowchart LR
 
 **Leakage controls.** Features are computed one sample at a time (within-sample z-scores), so no statistic crosses
 the train/test boundary. Imputation, scaling and tuning live in one scikit-learn Pipeline refit inside each outer
-fold. The gene filter is fitted on discovery only. Pre-specified hypothesis tests (H1-H3) use fixed directions and no
+fold. The gene filter is fitted on discovery only. Hypothesis tests H1-H3 (chosen after E1-E4) use fixed directions and no
 training at all.
 
 ## Key results
@@ -99,7 +99,8 @@ Examples: `config/signatures/`.
   test, but it also limits what any single number means.
 - Moderate EULAR responders are excluded in the main analysis (sensitivity analysis E1 includes them).
 - The NLR proxy is marker-gene based and is not checked against measured blood counts (no cohort reports them).
-- Many configurations were compared in E1-E4; only the pre-specified H1-H3 tests are free of selection.
+- Many configurations were compared in E1-E4; H1-H3 involve no training or model selection, but were
+  chosen after those results were known (post hoc, not preregistered).
 - GSE129705 sub-cohorts come from one registry, so E3 is not fully independent.
 
 ## Related work and references

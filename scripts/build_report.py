@@ -126,7 +126,7 @@ if (R / "improve_transfer.csv").exists():
     table(pd.read_csv(R / "improve_transfer.csv").drop(columns=["n_train"]))
 if (R / "hypotheses.csv").exists():
     doc.add_heading("Corrections after the novelty check (H1-H3)", 2)
-    para("Pre-specified tests, no model selection. H3: GSE129705 sub-cohort transfer repeated within anti-CCP+ patients. "
+    para("Fixed-direction tests, no training or model selection; chosen after the E1-E4 results were known (post hoc). H3: GSE129705 sub-cohort transfer repeated within anti-CCP+ patients. "
          "H2: transcriptome NLR proxy (neutrophil minus lymphocyte marker scores), direction fixed in advance (higher = "
          "response). H1: the 39-gene recurrent signature and 7-gene top-ranked set from PMID 42370093, scored without "
          "training; cohorts that paper used for discovery are marked circular.")
@@ -137,7 +137,7 @@ if (R / "calibration.csv").exists():
     figure("calibration_dca.png", "Calibration (left) and decision curve (right) for the out-of-cohort NLR proxy model.")
 if (R / "power.csv").exists():
     doc.add_heading("Power analysis: how many patients are needed?", 2)
-    para("Simulated binormal cohorts (45% responders), two-sided Mann-Whitney test of AUC > 0.5 at alpha 0.05; "
+    para("Simulated binormal cohorts (45% responders assumed; 47% observed), two-sided Mann-Whitney test of AUC > 0.5 at alpha 0.05; "
          "precision column: patients needed for a 95% CI of +-0.05 (Hanley-McNeil).")
     table(pd.read_csv(R / "power.csv"))
     figure("power_curves.png", "Power to show a predictor beats chance, by sample size and true AUC.")
@@ -169,7 +169,7 @@ bullets([
     "Moderate responders excluded to match the validation labels; sensitivity analysis E1 (moderate counted as responders) changed nothing.",
     "Gene universe reduced to the 10,581 genes measured in all four cohorts after probe/Ensembl-to-symbol mapping.",
     "The NLR proxy is marker-gene based and is not checked against measured blood counts (no cohort reports them).",
-    "Many configurations were compared in E1-E4; only the pre-specified H1-H3 tests are free of selection.",
+    "Many configurations were compared in E1-E4; H1-H3 involve no training or model selection but were chosen post hoc.",
 ])
 
 doc.add_heading("9. Daily progress reports", 1)

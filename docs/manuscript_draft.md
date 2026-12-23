@@ -15,12 +15,12 @@ inhibitors (TNFi) in rheumatoid arthritis (RA) with 79-86% accuracy, yet none is
 these signals survive leakage-free evaluation, transfer across tissue and platform, and comparison with simple
 baselines.
 
-**Methods.** We analysed four public baseline cohorts (337 patients with EULAR response; 153 responders): PBMC RNA-seq
+**Methods.** We analysed four public baseline cohorts (214 patients with a response label; 100 responders): PBMC RNA-seq
 (GSE138746, n = 63), whole-blood RNA-seq (GSE129705, n = 63), whole-blood microarray (GSE15258, n = 46) and white-cell
 exon array (GSE33377, n = 42). Per-sample pathway (PROGENy, Hallmark) and cell-type marker scores were computed one
 sample at a time. Models (elastic net, random forest, XGBoost) were evaluated with repeated nested cross-validation
 (5x10 outer, 3 inner) and permutation tests, then transferred across cohorts, including leave-one-cohort-out.
-Three pre-specified, training-free hypotheses were tested: serostatus confounding, a transcriptomic
+Three training-free, fixed-direction hypotheses, chosen after the initial model results, were tested: serostatus confounding, a transcriptomic
 neutrophil-to-lymphocyte (NLR) proxy, and a published 39-gene signature on cohorts not used to derive it, compared
 against 1,000 random gene sets of equal size. We estimated the sample size required to detect modest predictors.
 
@@ -63,7 +63,7 @@ composition, so a signature's AUC should be compared with random gene sets of th
 
 We therefore built a leakage-free, fully scripted pipeline over four public cohorts spanning two tissues and two
 platforms and asked: (i) does a published PBMC result reproduce without leakage; (ii) do pathway scores add to cell
-composition; (iii) do models transfer across tissue, platform and cohort; and (iv) do pre-specified, untrained
+composition; (iii) do models transfer across tissue, platform and cohort; and (iv) do untrained, fixed-direction
 hypotheses, including a published signature, beat chance and random gene sets on cohorts they were not derived from.
 
 ## Methods
@@ -115,7 +115,10 @@ Additional experiments: (E1) moderate responders counted as responders; (E2) leu
 (E3) transfer between the two GSE129705 sub-cohorts; (E4) leave-one-cohort-out across the three blood cohorts, with
 and without PBMC training data.
 
-### Pre-specified hypothesis tests (no training)
+### Fixed-direction hypothesis tests (no training)
+
+These three tests were added after the results of the model experiments (including E1-E4) were known, so they are post hoc.
+Score definitions and directions were taken from the literature and no parameter was fitted.
 
 H1: the published 39-gene recurrent signature and its 7-gene top-ranked subset [3] were scored per sample as the
 mean within-sample z of their genes; cohorts used in the signature's derivation (GSE129705, GSE33377) were flagged as
@@ -126,7 +129,7 @@ NLR proxy used leave-one-cohort-out logistic recalibration.
 
 ### Power analysis
 
-We simulated binormal cohorts with 45% responders at true AUCs of 0.60-0.80 (2,000 replicates per size) and tested
+We simulated binormal cohorts with an assumed 45% responders (observed: 47%) at true AUCs of 0.60-0.80 (2,000 replicates per size) and tested
 AUC > 0.5 with a two-sided Mann-Whitney test at alpha 0.05. The sample size needed to estimate AUC within +-0.05 used
 the Hanley-McNeil standard error.
 
@@ -164,7 +167,7 @@ Transfer between the two GSE129705 sub-cohorts looked promising (AUC 0.72-0.77, 
 GSE129705, 74% of anti-CCP-positive and 24% of anti-CCP-negative patients responded; in GSE138746 both groups had a
 35% response rate. Restricted to anti-CCP-positive patients (H3), the same transfer fell to 0.30-0.49.
 
-### Pre-specified hypotheses: weak signals, no clinical value
+### Fixed-direction hypotheses: weak signals, no clinical value
 
 The NLR proxy (H2) was positive in all three blood cohorts (AUC 0.63, 0.51, 0.59; pooled 0.58, 95% CI 0.49-0.67) and,
 as expected, not in PBMC (0.43). Out of cohort its predicted probabilities stayed close to the base rate and were uninformative: AUC 0.53, Brier score 0.253
@@ -179,7 +182,8 @@ p = 0.15, PBMC p = 0.87, circular cohorts p = 0.07-0.26). The 7-gene subset beha
 
 Detecting a true AUC of 0.60, 0.65 or 0.70 with 80% power requires about 260, 120 and 70 patients respectively.
 The discovery cohort (63 patients) had 24%, 51% and 74% power for these effects; the pooled blood cohorts (151) had
-57% power for AUC 0.60. Estimating any AUC to within +-0.05 requires 320-500 patients, more than any public cohort.
+57% power for AUC 0.60. These figures apply to testing one fixed score; models trained and
+tuned on the same small cohort have less power, so the null nested-CV result does not exclude a learnable predictor. Estimating any AUC to within +-0.05 requires 320-500 patients, more than any public cohort.
 
 **Table 2. Summary of tests.**
 
@@ -218,7 +222,8 @@ tissue and platform are needed before blood transcriptomics can guide TNFi choic
 **Limitations.** Cohorts were small and heterogeneous in drug, platform and response horizon (3 vs 6 months);
 heterogeneity is the subject of the test but limits any single estimate. Moderate responders were excluded from the
 main analysis. The NLR proxy is marker-based and could not be checked against measured differential counts. Many
-configurations were explored in E1-E4; only H1-H3 were pre-specified. The two GSE129705 sub-cohorts come from one
+configurations were explored in E1-E4; H1-H3 involved no training or model
+selection but were chosen post hoc, after those results were known, and none was preregistered. The two GSE129705 sub-cohorts come from one
 registry. We could not obtain the original gene lists of [1], so their models were re-tested by retraining on the same
 data rather than by applying the published models.
 

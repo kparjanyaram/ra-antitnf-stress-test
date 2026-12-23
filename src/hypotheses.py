@@ -1,4 +1,4 @@
-"""Corrections after the novelty check: three pre-specified tests, no model selection.
+"""Corrections after the novelty check: three fixed-direction tests, no training (chosen post hoc, after E1-E4).
 
 H3  serostatus adjustment: repeat the GSE129705 sub-cohort transfer (E3) within anti-CCP+ patients only.
 H2  NLR hypothesis: transcriptome NLR proxy = Neutrophils - mean(T, B, NK cell) marker score. Direction fixed in
@@ -21,7 +21,7 @@ SIG = Path("config/published_signatures.csv")
 
 
 def fixed_auc(y, score, rng):
-    """AUC of a pre-specified score (higher = responder); no fitting, so no train/test split is needed."""
+    """AUC of a fixed score (higher = responder); no fitting, so no train/test split is needed."""
     lo, hi = boot_ci(y, score, rng)
     return dict(n=len(y), responders=int(y.sum()), auc=roc_auc_score(y, score), ci_low=lo, ci_high=hi)
 
