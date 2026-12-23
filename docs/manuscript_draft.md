@@ -1,6 +1,6 @@
 # Blood pathway and cell-composition scores do not reliably predict anti-TNF response in rheumatoid arthritis: a four-cohort, cross-tissue evaluation
 
-<!-- DRAFT v0.2, 2026-12-23. Before submission: add the ORCID iD and Zenodo DOI; author to read the whole draft; check the
+<!-- DRAFT v0.3, 2026-12-23. Before submission: add the ORCID iD and Zenodo DOI; author to read the whole draft; check the
      journal's word limits and AI policy. Build the Word version with scripts/build_manuscript.py. -->
 
 **Author:** K Parjanya Ram
@@ -25,19 +25,22 @@ RNA-seq (GSE129705) and two blood microarray cohorts (GSE15258, GSE33377). Pathw
 sample at a time. Elastic net, random forest and XGBoost models were evaluated with repeated nested cross-validation and a
 permutation test, then transferred across cohorts. Three training-free, fixed-direction tests, chosen after the
 initial results, examined serostatus confounding, a neutrophil-to-lymphocyte ratio (NLR) proxy, and a published 39-gene
-signature compared with 1,000 random gene sets. We also estimated the sample sizes needed.
+signature compared with 1,000 random gene sets. We also tested how much choosing genes outside cross-validation
+inflates gene-level random forests, and estimated the sample sizes needed.
 
-**Results.** In PBMC, the best nested-CV AUC was 0.61; on the single split used for permutation testing the same model
+**Results.** In PBMC, the best nested-CV AUC was 0.61; in the permutation test it
 scored 0.48 (p = 0.58). Pathway scores added nothing beyond cell composition. The PBMC-trained model reversed direction in
 whole blood (AUC 0.33, 95% CI 0.20-0.47). Leave-one-cohort-out AUCs were 0.28-0.63, with no interval above 0.5. Transfer
 between two whole-blood sub-cohorts (AUC 0.72-0.77) was 0.30-0.50 within anti-CCP-positive patients, consistent with a
 serostatus effect. The NLR proxy gave a weak, non-significant signal in blood (pooled AUC 0.58, 0.49-0.67). In cohorts not
 used to derive it, the 39-gene signature scored 0.62 in whole blood and 0.49 in PBMC, no better than random gene sets
-(p = 0.15 and 0.87). Detecting a true AUC of 0.65 with 80% power requires about 120 patients.
+(p = 0.15 and 0.87). Gene-level models reached 84% (adalimumab) and 82% (etanercept) accuracy when genes were chosen on
+all patients, but so did models with shuffled labels (means 85% and 76%); choosing genes within training folds gave 38%
+and 54%. Detecting a true AUC of 0.65 with 80% power requires about 120 patients.
 
 **Conclusions.** In these small cohorts, no score we tested reliably predicted TNFi response across tissue or platform.
-Future studies need matched tissue and platform, serostatus-adjusted analyses, random-gene-set baselines and larger
-samples. We provide a reusable pipeline that applies these tests to any candidate signature.
+High cross-validated accuracy can arise from gene selection alone. Future studies need matched tissue and platform, serostatus-adjusted analyses, random-gene-set baselines and larger
+samples.
 
 ---
 
@@ -59,8 +62,9 @@ composition, so a signature's AUC should be compared with random gene sets of th
 
 We therefore built a leakage-free, fully scripted pipeline over four public cohorts spanning two tissues and two
 platforms and asked: (i) do pathway and composition scores predict response in a published PBMC cohort without leakage; (ii) do pathway scores add to cell
-composition; (iii) do models transfer across tissue, platform and cohort; and (iv) do untrained, fixed-direction
-hypotheses, including a published signature, beat chance and random gene sets on cohorts they were not derived from.
+composition; (iii) do models transfer across tissue, platform and cohort; (iv) do untrained, fixed-direction
+hypotheses, including a published signature, beat chance and random gene sets on cohorts they were not derived from; and (v) how much accuracy can gene-level models gain
+in the same PBMC cohort when genes are chosen outside cross-validation.
 
 ## Methods
 
@@ -70,8 +74,8 @@ All data were public, de-identified NCBI GEO series (Table 1). GSE138746 [1]: PB
 etanercept; 6-month EULAR response. GSE129705 [2]: whole-blood RNA-seq at baseline (two sub-cohorts, 34 and 29
 patients) before infliximab or adalimumab; 3-month EULAR response. GSE15258 [8]: whole-blood Affymetrix GPL570 before anti-TNF; 14-week EULAR response. GSE33377 [7]: Affymetrix GPL5175 exon array before infliximab or adalimumab; 14-week EULAR response (the publication describes whole blood, the GEO record white blood cells). Labels were mapped
 as good response = responder and no response = non-responder; moderate responders were excluded in the main analysis
-and treated as responders in a sensitivity analysis. Purified monocyte and CD4+ T-cell data from GSE138746 were not
-used. The study used only publicly available de-identified data and required no ethics approval.
+and treated as responders in a sensitivity analysis. Purified monocyte and CD4+ T-cell data from GSE138746 were
+used only in the gene-selection experiment. The study used only publicly available de-identified data and required no ethics approval.
 
 **Table 1. Cohorts.**
 
@@ -122,6 +126,16 @@ neutrophil marker score minus the mean of T, B and NK scores, with a fixed direc
 response [4]). H3: E3 repeated within anti-CCP-positive patients only. Calibration and decision-curve analysis of the
 NLR proxy used leave-one-cohort-out logistic recalibration.
 
+### Gene selection inside versus outside cross-validation
+
+This experiment was also post hoc. We followed the published gene-level approach [1] where its main text is explicit: one model per
+drug and cell type, good and moderate EULAR responders combined, genes with nominal P < 0.05, and a random forest. The main
+text does not state whether genes were chosen inside or outside cross-validation, and we did not have its supplementary
+methods. We therefore ran both versions with identical folds (5-fold, 10 repeats) and forests (500 trees, default
+settings), changing only whether genes were chosen once on all patients or again within each training fold. Genes were
+tested with an ANOVA F-test on log2 CPM after a label-blind count filter. For the two models reported as best for RNA in [1]
+(adalimumab PBMC and etanercept CD4+ T cells), the whole procedure was repeated on 200 label shuffles using one 5-fold split.
+
 ### Power analysis
 
 We simulated binormal cohorts with an assumed 45% responders (observed: 47%) at true AUCs of 0.60-0.80 (2,000 replicates per size) and tested
@@ -146,7 +160,7 @@ blood counts (E2, 0.56-0.62) did not change this.
 
 These results are not a replication of the published models for this cohort [1], which used differentially expressed
 genes rather than pathway and composition scores, modelled each drug separately, and counted moderate responders as
-responders.
+responders. Gene-level models are examined below.
 
 ### Pathways add nothing beyond composition
 
@@ -180,6 +194,27 @@ The published 39-gene signature (H1) scored 0.62 (0.44-0.78) in clean whole bloo
 0.62-0.66 at their 95th percentile in each cohort, and the signature did not beat them in any cohort (clean whole blood
 p = 0.15, PBMC p = 0.87, circular cohorts p = 0.07-0.26). The 7-gene subset behaved similarly.
 
+### Choosing genes outside cross-validation is enough to produce high accuracy
+
+When genes were chosen on all patients before cross-validation, accuracy was 0.84 for adalimumab PBMC and 0.82 for
+etanercept CD4+ T cells (Table 2), close to the published 85.9% and 79.0% [1]. Shuffled labels gave a mean accuracy of 0.85 and
+0.76 under the same procedure, so the real labels did no better than random ones (p = 0.77 and 0.25). When genes were chosen
+within each training fold, accuracy fell to 0.38 and 0.54, against 0.53 and 0.55 for always predicting the larger class, and
+was again no better than shuffled labels (p = 0.79 and 0.45). The same gap appeared in all six drug and cell-type
+combinations: 0.75-0.88 outside and 0.38-0.54 inside.
+
+**Table 2. Accuracy (AUC) of gene-level random forests by where genes were chosen.** Values are means over 10 repeats of
+5-fold cross-validation; shuffled values are means over 200 label shuffles on one split.
+
+| Drug, cell type (n, responders) | Genes chosen on all patients | Same, shuffled labels | Genes chosen within training folds | Same, shuffled labels |
+|---|---|---|---|---|
+| Adalimumab, PBMC (38, 20) | 0.84 (0.95) | 0.85 (0.92) | 0.38 (0.30) | 0.51 (0.50) |
+| Adalimumab, CD4+ T cells (38, 20) | 0.75 (0.84) | - | 0.54 (0.50) | - |
+| Adalimumab, monocytes (38, 20) | 0.88 (0.94) | - | 0.43 (0.39) | - |
+| Etanercept, PBMC (42, 19) | 0.86 (0.92) | - | 0.43 (0.36) | - |
+| Etanercept, CD4+ T cells (42, 19) | 0.82 (0.90) | 0.76 (0.86) | 0.54 (0.51) | 0.52 (0.51) |
+| Etanercept, monocytes (42, 19) | 0.75 (0.77) | - | 0.51 (0.45) | - |
+
 ### Current cohorts are underpowered for modest effects
 
 Detecting a true AUC of 0.60, 0.65 or 0.70 with 80% power requires about 260, 120 and 70 patients respectively.
@@ -187,7 +222,7 @@ The discovery cohort (63 patients) had 24%, 51% and 74% power for these effects;
 57% power for AUC 0.60. These figures apply to testing one fixed score; models trained and
 tuned on the same small cohort have less power, so the null nested-CV result does not exclude a learnable predictor. Estimating any AUC to within +-0.05 requires 320-500 patients, more than any cohort analysed here.
 
-**Table 2. Summary of tests.**
+**Table 3. Summary of tests.**
 
 | Test | Result |
 |---|---|
@@ -197,11 +232,12 @@ tuned on the same small cohort have less power, so the null nested-CV result doe
 | Sub-cohort transfer, all / anti-CCP+ only | 0.72-0.77 (serostatus +/- composition) / 0.30-0.50 |
 | NLR proxy, pooled blood | 0.58 (0.49-0.67); little net benefit |
 | 39-gene signature, clean whole blood / PBMC | 0.62 / 0.49; not better than random gene sets |
+| Gene-level forests, genes chosen outside / inside CV | accuracy 0.82-0.84 / 0.38-0.54; shuffled labels 0.76-0.85 / 0.51-0.52 |
 | Patients for 80% power at AUC 0.65 | about 120 |
 
 ## Discussion
 
-Under leakage-free evaluation, none of the models trained here, nor the one published signature we tested, clearly beat chance on data it had not seen. Four observations may help explain why reported accuracies do not always generalise.
+Under leakage-free evaluation, none of the models trained here, nor the one published signature we tested, clearly beat chance on data it had not seen. Five observations may help explain why reported accuracies do not always generalise.
 
 First, tissue matters. Whole blood contains neutrophils that PBMC preparations largely remove,
 and the composition-response association learned in PBMC reversed in whole blood. A neutrophil contribution is a plausible explanation, which we did not test directly. Pooling tissues usually made predictions worse. Validation should match the tissue and platform intended for clinical use.
@@ -212,7 +248,13 @@ or -adjusted analyses should be standard.
 Third, AUCs of 0.6-0.65 for a gene signature in a single cohort are not evidence of specific biology. In every cohort, the top 5% of random gene sets of the same size reached 0.62-0.66 or more.
 Reporting a random-gene-set baseline is a simple safeguard; our pipeline does this for any signature.
 
-Fourth, these cohorts are underpowered. The weak NLR signal in blood (pooled AUC 0.58) points in the same direction as a recent clinical report that high baseline NLR is associated with better adalimumab response [4], but showing an effect
+Fourth, where genes are chosen can decide the result. With thousands of genes and about 40 patients, choosing genes on all
+patients gave 82-84% accuracy, and shuffled labels did about as well. Accuracy at the published level can therefore
+arise with no real signal. This does not show that the published models [1] were affected: their main text does not say where
+genes were chosen, and they also report a follow-up test in 9 patients. It does mean that cross-validated accuracy cannot be
+interpreted unless gene selection is stated to be inside the folds, and a shuffled-label run is a cheap check.
+
+Fifth, these cohorts are underpowered. The weak NLR signal in blood (pooled AUC 0.58) points in the same direction as a recent clinical report that high baseline NLR is associated with better adalimumab response [4], but showing an effect
 of this size needs several hundred patients. Collaborative cohorts with matched
 tissue and platform are needed before blood transcriptomics can guide TNFi choice.
 
@@ -221,8 +263,9 @@ heterogeneity is the subject of the test but limits any single estimate. Moderat
 main analysis. The NLR proxy is marker-based and could not be checked against measured differential counts. Many
 configurations were explored in E1-E4; H1-H3 involved no training or model
 selection but were chosen post hoc, after those results were known, and none was preregistered. The two GSE129705 sub-cohorts come from one
-registry. We did not replicate the gene-level models of [1], so our
-results do not show that their reported accuracy is wrong. A single author carried out the work with AI-written code, and
+registry. Our gene-level experiment is not an exact replication of [1]: it used an F-test
+rather than a dedicated RNA-seq method, forest settings were our own, and the supplementary methods were not available to us, so it
+does not show that their reported accuracy is wrong. With 38-42 patients per model it also cannot exclude a modest gene-level signal. A single author carried out the work with AI-written code, and
 the code has not been independently reviewed.
 
 ## Data availability

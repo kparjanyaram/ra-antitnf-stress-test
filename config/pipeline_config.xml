@@ -4,7 +4,7 @@
 <pipeline name="ra-pgx-ml" version="0.3.0" seed="42">
 
   <!-- Tao et al. 2021 (PMID 32909363) already built drug-specific gene-level RF models on GSE138746 (85.9%/79% accuracy),
-       with no nested CV and no external cohort. This project asks a different question. -->
+       followed up in 9 patients; the main text does not say if genes were chosen inside CV. This project asks a different question. -->
   <study title="Is the anti-TNF response signal in blood transcriptomes just immune-cell composition?">
     <aim id="1">Re-evaluate the published within-cohort accuracy under leakage-free repeated nested CV with a permutation null.</aim>
     <aim id="2">Test whether pathway activity adds predictive value beyond cell composition plus serostatus (incremental AUC).</aim>

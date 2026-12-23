@@ -23,6 +23,8 @@ blood) and 2 platforms (RNA-seq, microarray):
 - The best within-cohort "transcriptomic" signal collapses to anti-CCP serostatus, which itself does not replicate.
 - A 2026 39-gene interferon signature scores 0.62 on a clean whole-blood cohort and 0.49 on clean PBMC, and does not beat
   random gene sets of the same size (p = 0.15).
+- Gene-level models look about 82-84% accurate when genes are chosen on all patients before cross-validation, but so do
+  models trained on shuffled labels (76-85%). Choosing genes inside the folds drops accuracy to chance.
 - Power analysis: showing an AUC of 0.65 needs about 120 patients; the discovery cohort had 63.
 
 ## Why it matters

@@ -48,8 +48,8 @@ para("Explainable pathway-level machine learning for predicting anti-TNF respons
 doc.add_heading("1. Problem statement", 1)
 para("30-40% of rheumatoid arthritis (RA) patients do not respond to anti-TNF biologics such as adalimumab and "
      "etanercept, and the drug is still chosen by trial and error. Tao et al. (2021, PMID 32909363) reported 85.9% and "
-     "79% accuracy for drug-specific gene-level models on GSE138746, but without nested cross-validation or an external "
-     "cohort. The whole-blood study behind GSE129705 (PMID 31647025) found that baseline differences in innate vs "
+     "79% accuracy for drug-specific gene-level models on GSE138746; the main text does not say whether genes were chosen "
+     "inside cross-validation, and the follow-up test had 9 patients. The whole-blood study behind GSE129705 (PMID 31647025) found that baseline differences in innate vs "
      "adaptive immune-cell composition explain much of the response. This project tests that tension directly.")
 doc.add_heading("Aims", 2)
 bullets([
@@ -141,6 +141,12 @@ if (R / "power.csv").exists():
          "precision column: patients needed for a 95% CI of +-0.05 (Hanley-McNeil).")
     table(pd.read_csv(R / "power.csv"))
     figure("power_curves.png", "Power to show a predictor beats chance, by sample size and true AUC.")
+if (R / "selection_leakage.csv").exists():
+    doc.add_heading("Gene selection inside vs outside cross-validation", 2)
+    para("Gene-level random forests in the style of Tao 2021 (per drug, moderate = responder, nominal P < 0.05). Not an exact "
+         "replication. The *_null_mean columns are 200 label shuffles: choosing genes on all patients scores high even then.")
+    table(pd.read_csv(R / "selection_leakage.csv")[["drug", "cell_type", "selection", "n", "majority_class", "accuracy", "roc_auc",
+                                                    "accuracy_null_mean", "accuracy_p"]].fillna("-"))
 st = R / "stress_test" / "recurrent_39_PMID42370093.csv"
 if st.exists():
     doc.add_heading("Signature stress test: 39-gene signature vs random gene sets", 2)
@@ -155,8 +161,8 @@ if (R / "findings.txt").exists():
 
 doc.add_heading("7. Impact", 1)
 bullets([
-    "For pharma/CRO biomarker teams: a leakage-free, externally validated benchmark showing how much of a published "
-    "transcriptomic response signal survives honest evaluation.",
+    "For pharma/CRO biomarker teams: a leakage-free, multi-cohort benchmark, and a demonstration that gene selection "
+    "outside cross-validation alone can produce about 85% accuracy.",
     "For immunology labs: a direct test of whether pathway biology adds anything beyond cell composition and serostatus.",
     "For reproducibility: one config file, checksum-pinned public data, one command to rebuild every number.",
     "Clinical caveat: research use only; small cohorts mean no result here is fit for treatment decisions.",
