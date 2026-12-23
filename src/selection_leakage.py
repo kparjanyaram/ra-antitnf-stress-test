@@ -1,12 +1,11 @@
 """How much does choosing genes outside cross-validation inflate accuracy? A Tao-2021-style gene-level test on GSE138746.
 
-Follows Tao et al. where the main text is explicit: one model per drug and cell type, EULAR good + moderate = responder,
+Simplified version of src/tao_replication.py, fast enough for all six drug and cell-type pairs: one model per drug and cell type, EULAR good + moderate = responder,
 genes with nominal P < 0.05, random forest. The only difference between the two modes is where genes are chosen:
   outside  genes chosen once on all patients, then the forest is cross-validated (test patients influenced the choice)
   inside   genes chosen again within every training fold (test patients never seen)
 Shuffled labels show what each mode scores when there is nothing to find.
-shortcut: ANOVA F-test on log2 CPM instead of DESeq2, fast enough to repeat per fold and per shuffle; use DESeq2 for an
-exact replication, together with Tao's supplementary methods.
+shortcut: ANOVA F-test on log2 CPM instead of DESeq2, to be fast; src/tao_replication.py uses DESeq2.
 
 Writes results/selection_leakage.csv and results/selection_leakage_null.csv. Run from repo root: python src/selection_leakage.py
 """

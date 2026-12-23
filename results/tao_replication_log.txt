@@ -1,0 +1,39 @@
+[Parallel(n_jobs=8)]: Using backend LokyBackend with 8 concurrent workers.
+[Parallel(n_jobs=8)]: Done   2 out of 152 | elapsed:  2.2min
+[Parallel(n_jobs=8)]: Done  56 out of 152 | elapsed: 13.3min
+[Parallel(n_jobs=8)]: Done 152 out of 152 | elapsed: 36.4min finished
+[Parallel(n_jobs=8)]: Using backend LokyBackend with 8 concurrent workers.
+[Parallel(n_jobs=8)]: Done 2 out of 2 | elapsed:   33.7s finished
+[Parallel(n_jobs=8)]: Using backend LokyBackend with 8 concurrent workers.
+[Parallel(n_jobs=8)]: Done   2 out of   5 | elapsed:    7.8s remaining:   11.8s
+[Parallel(n_jobs=8)]: Done   5 out of   5 | elapsed:    8.1s finished
+[Parallel(n_jobs=8)]: Using backend LokyBackend with 8 concurrent workers.
+[Parallel(n_jobs=8)]: Done   2 tasks      | elapsed:   15.3s
+[Parallel(n_jobs=8)]: Done  46 out of  50 | elapsed:  2.3min remaining:   12.1s
+[Parallel(n_jobs=8)]: Done  50 out of  50 | elapsed:  2.6min finished
+[Parallel(n_jobs=8)]: Using backend LokyBackend with 8 concurrent workers.
+[Parallel(n_jobs=8)]: Done   2 tasks      | elapsed:   42.7s
+[Parallel(n_jobs=8)]: Done  46 out of  50 | elapsed:  1.9min remaining:    9.7s
+[Parallel(n_jobs=8)]: Done  50 out of  50 | elapsed:  2.0min finished
+[Parallel(n_jobs=8)]: Using backend LokyBackend with 8 concurrent workers.
+[Parallel(n_jobs=8)]: Done 2 out of 2 | elapsed:  1.1min finished
+[Parallel(n_jobs=8)]: Using backend LokyBackend with 8 concurrent workers.
+[Parallel(n_jobs=8)]: Done   2 out of   5 | elapsed:   24.2s remaining:   36.4s
+[Parallel(n_jobs=8)]: Done   5 out of   5 | elapsed:   24.4s finished
+[Parallel(n_jobs=8)]: Using backend LokyBackend with 8 concurrent workers.
+[Parallel(n_jobs=8)]: Done   2 tasks      | elapsed:   37.4s
+[Parallel(n_jobs=8)]: Done  46 out of  50 | elapsed:  2.3min remaining:   11.7s
+[Parallel(n_jobs=8)]: Done  50 out of  50 | elapsed:  2.4min finished
+[Parallel(n_jobs=8)]: Using backend LokyBackend with 8 concurrent workers.
+[Parallel(n_jobs=8)]: Done   2 tasks      | elapsed:   13.2s
+[Parallel(n_jobs=8)]: Done  46 out of  50 | elapsed:  1.2min remaining:    6.1s
+[Parallel(n_jobs=8)]: Done  50 out of  50 | elapsed:  1.3min finished
+     arm       drug    cell_type  n  responders  majority_class  reported_accuracy        setting  genes  accuracy   auc   tpr   tnr  acc_p5  acc_p95  p_published_vs_shuffled
+ada_pbmc Adalimumab         PBMC 37          19           0.514              0.859      published 451.00     0.881 0.940 0.877 0.883     NaN      NaN                      NaN
+ada_pbmc Adalimumab         PBMC 37          19           0.514              0.859         inside 505.28     0.359 0.340 0.490 0.217     NaN      NaN                      NaN
+ada_pbmc Adalimumab         PBMC 37          19           0.514              0.859       shuffled 707.04     0.846 0.935 0.864 0.828   0.760    0.971                    0.255
+ada_pbmc Adalimumab         PBMC 37          19           0.514              0.859 shuffled_genes 707.04     0.441 0.435 0.552 0.340     NaN      NaN                      NaN
+ etn_cd4 Etanercept CD4+ T cells 41          18           0.561              0.790      published 679.00     0.812 0.910 0.730 0.882     NaN      NaN                      NaN
+ etn_cd4 Etanercept CD4+ T cells 41          18           0.561              0.790         inside 663.32     0.554 0.580 0.367 0.712     NaN      NaN                      NaN
+ etn_cd4 Etanercept CD4+ T cells 41          18           0.561              0.790       shuffled 812.48     0.738 0.837 0.602 0.850   0.664    0.828                    0.176
+ etn_cd4 Etanercept CD4+ T cells 41          18           0.561              0.790 shuffled_genes 812.48     0.522 0.487 0.190 0.792     NaN      NaN                      NaN

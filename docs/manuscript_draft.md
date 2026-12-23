@@ -1,7 +1,6 @@
 # Blood pathway and cell-composition scores do not reliably predict anti-TNF response in rheumatoid arthritis: a four-cohort, cross-tissue evaluation
 
-<!-- DRAFT v0.3, 2026-12-23. Before submission: read the supplementary methods of [1] and update the gene-selection
-     sections; add the Zenodo DOI; author to read the whole draft; check the
+<!-- DRAFT v0.4, 2026-12-23. Before submission: add the Zenodo DOI; author to read the whole draft; check the
      journal's word limits and AI policy. Build the Word version with scripts/build_manuscript.py. -->
 
 **Author:** K Parjanya Ram
@@ -35,9 +34,9 @@ whole blood (AUC 0.33, 95% CI 0.20-0.47). Leave-one-cohort-out AUCs were 0.28-0.
 between two whole-blood sub-cohorts (AUC 0.72-0.77) was 0.30-0.50 within anti-CCP-positive patients, consistent with a
 serostatus effect. The NLR proxy gave a weak, non-significant signal in blood (pooled AUC 0.58, 0.49-0.67). In cohorts not
 used to derive it, the 39-gene signature scored 0.62 in whole blood and 0.49 in PBMC, no better than random gene sets
-(p = 0.15 and 0.87). Gene-level models reached 84% (adalimumab) and 82% (etanercept) accuracy when genes were chosen on
-all patients, but so did models with shuffled labels (means 85% and 76%); choosing genes within training folds gave 38%
-and 54%. Detecting a true AUC of 0.65 with 80% power requires about 120 patients.
+(p = 0.15 and 0.87). A close replication of a published gene-level method,
+which chose genes on all patients, reached 88% (adalimumab) and 81% (etanercept) accuracy, but shuffled labels reached
+85% and 74%; choosing genes within training folds gave 36% and 55%. Detecting a true AUC of 0.65 with 80% power requires about 120 patients.
 
 **Conclusions.** In these small cohorts, no score we tested reliably predicted TNFi response across tissue or platform.
 High cross-validated accuracy can arise from gene selection alone. Future studies need matched tissue and platform, serostatus-adjusted analyses, random-gene-set baselines and larger
@@ -76,7 +75,7 @@ etanercept; 6-month EULAR response. GSE129705 [2]: whole-blood RNA-seq at baseli
 patients) before infliximab or adalimumab; 3-month EULAR response. GSE15258 [8]: whole-blood Affymetrix GPL570 before anti-TNF; 14-week EULAR response. GSE33377 [7]: Affymetrix GPL5175 exon array before infliximab or adalimumab; 14-week EULAR response (the publication describes whole blood, the GEO record white blood cells). Labels were mapped
 as good response = responder and no response = non-responder; moderate responders were excluded in the main analysis
 and treated as responders in a sensitivity analysis. Purified monocyte and CD4+ T-cell data from GSE138746 were
-used only in the gene-selection experiment. The study used only publicly available de-identified data and required no ethics approval.
+used only in the gene-selection experiments. The study used only publicly available de-identified data and required no ethics approval.
 
 **Table 1. Cohorts.**
 
@@ -129,13 +128,20 @@ NLR proxy used leave-one-cohort-out logistic recalibration.
 
 ### Gene selection inside versus outside cross-validation
 
-This experiment was also post hoc. We followed the published gene-level approach [1] where its main text is explicit: one model per
-drug and cell type, good and moderate EULAR responders combined, genes with nominal P < 0.05, and a random forest. The main
-text does not state whether genes were chosen inside or outside cross-validation, and we had not consulted its supplementary
-methods. We therefore ran both versions with identical folds (5-fold, 10 repeats) and forests (500 trees, default
-settings), changing only whether genes were chosen once on all patients or again within each training fold. Genes were
-tested with an ANOVA F-test on log2 CPM after a label-blind count filter. For the two models reported as best for RNA in [1]
-(adalimumab PBMC and etanercept CD4+ T cells), the whole procedure was repeated on 200 label shuffles using one 5-fold split.
+These experiments were also post hoc. The supplementary methods of [1] describe choosing genes by differential expression in each
+whole drug cohort (nominal P < 0.05, mean count > 50) and then using that fixed list as features while random forests were evaluated by
+5-fold cross-validation repeated 100 times. No re-selection of genes within training folds is described.
+
+*Close replication.* For the two models reported as best for RNA (adalimumab PBMC and etanercept CD4+ T cells) we followed those methods:
+the listed outlier samples were removed, genes with a mean count > 5 were kept, counts were upper-quartile normalised, genes were
+chosen with DESeq2, good and moderate EULAR responders were combined, and forests used mtry = 3. Differences were a Wald
+instead of a likelihood-ratio test (PyDESeq2), 1,001 instead of 10,001 trees, gene symbols instead of Ensembl identifiers, and 5 instead of
+100 repeats. We compared four settings: (a) as published; (b) genes chosen again within each training fold; (c) labels shuffled
+50 times and the whole published procedure repeated, scored against the shuffled labels; and (d) genes chosen with shuffled labels but
+the forest trained and scored on the true labels.
+
+*Simplified version.* To cover all six drug and cell-type combinations, we repeated settings (a) and (b) with an
+ANOVA F-test on log2 CPM (P < 0.05), 500 trees and 10 repeats, and ran 200 label shuffles for the two models above.
 
 ### Power analysis
 
@@ -161,7 +167,7 @@ blood counts (E2, 0.56-0.62) did not change this.
 
 These results are not a replication of the published models for this cohort [1], which used differentially expressed
 genes rather than pathway and composition scores, modelled each drug separately, and counted moderate responders as
-responders. Gene-level models are examined below.
+responders. Those models are examined below.
 
 ### Pathways add nothing beyond composition
 
@@ -197,15 +203,30 @@ p = 0.15, PBMC p = 0.87, circular cohorts p = 0.07-0.26). The 7-gene subset beha
 
 ### Choosing genes outside cross-validation is enough to produce high accuracy
 
-When genes were chosen on all patients before cross-validation, accuracy was 0.84 for adalimumab PBMC and 0.82 for
-etanercept CD4+ T cells (Table 2), close to the published 85.9% and 79.0% [1]. The number of genes selected was also similar (adalimumab
-PBMC 487 vs 549 published; adalimumab CD4+ T cells 700 vs 635). Shuffled labels gave a mean accuracy of 0.85 and
-0.76 under the same procedure, so the real labels did no better than random ones (p = 0.77 and 0.25). When genes were chosen
-within each training fold, accuracy fell to 0.38 and 0.54, against 0.53 and 0.55 for always predicting the larger class, and
-was again no better than shuffled labels (p = 0.79 and 0.45). The same gap appeared in all six drug and cell-type
-combinations: 0.75-0.88 outside and 0.38-0.54 inside.
+The replication closely matched the published results (Table 2): accuracy was 0.88 for adalimumab PBMC (published 0.859) and 0.81 for etanercept
+CD4+ T cells (published 0.790), with 451 and 679 genes selected (published 461 and 555). However, running the same procedure on shuffled
+labels gave a mean accuracy of 0.85 (5th-95th percentile 0.76-0.97) and 0.74 (0.66-0.83), so the real labels did not do significantly better than random
+ones (p = 0.25 and 0.18). When genes were chosen within each training fold, accuracy fell to 0.36 and 0.55, against 0.51 and 0.56 for
+always predicting the larger class.
 
-**Table 2. Accuracy (AUC) of gene-level random forests by where genes were chosen.** Values are means over 10 repeats of
+**Table 2. Close replication of the published gene-level models [1]: accuracy (AUC).**
+
+| Setting | Adalimumab, PBMC (n = 37) | Etanercept, CD4+ T cells (n = 41) |
+|---|---|---|
+| Published accuracy [1] | 0.859 | 0.790 |
+| (a) As published: genes chosen on all patients | 0.88 (0.94) | 0.81 (0.91) |
+| (b) Genes chosen within training folds | 0.36 (0.34) | 0.55 (0.58) |
+| (c) Whole procedure on shuffled labels | 0.85 (0.94) | 0.74 (0.84) |
+| (d) Genes from shuffled labels, scored on true labels | 0.44 (0.44) | 0.52 (0.49) |
+| Always predicting the larger class | 0.51 | 0.56 |
+
+The original study also reported a label-shuffling control in which accuracy fell to roughly 0.40 and 0.47 (read from its
+Supplementary Figure S6B). Setting (d) gave a similar drop (0.44 and 0.52), whereas setting (c) did not.
+
+The simplified version showed the same gap in all six drug and cell-type combinations (Table 3): 0.75-0.88 with genes chosen on all patients
+and 0.38-0.54 within folds. Neither differed from shuffled labels in the two models tested (p = 0.77 and 0.25 outside; 0.79 and 0.45 inside).
+
+**Table 3. Simplified version: accuracy (AUC) by where genes were chosen.** Values are means over 10 repeats of
 5-fold cross-validation; shuffled values are means over 200 label shuffles on one split.
 
 | Drug, cell type (n, responders) | Genes chosen on all patients | Same, shuffled labels | Genes chosen within training folds | Same, shuffled labels |
@@ -224,7 +245,7 @@ The discovery cohort (63 patients) had 24%, 51% and 74% power for these effects;
 57% power for AUC 0.60. These figures apply to testing one fixed score; models trained and
 tuned on the same small cohort have less power, so the null nested-CV result does not exclude a learnable predictor. Estimating any AUC to within +-0.05 requires 320-500 patients, more than any cohort analysed here.
 
-**Table 3. Summary of tests.**
+**Table 4. Summary of tests.**
 
 | Test | Result |
 |---|---|
@@ -234,7 +255,7 @@ tuned on the same small cohort have less power, so the null nested-CV result doe
 | Sub-cohort transfer, all / anti-CCP+ only | 0.72-0.77 (serostatus +/- composition) / 0.30-0.50 |
 | NLR proxy, pooled blood | 0.58 (0.49-0.67); little net benefit |
 | 39-gene signature, clean whole blood / PBMC | 0.62 / 0.49; not better than random gene sets |
-| Gene-level forests, genes chosen outside / inside CV | accuracy 0.82-0.84 / 0.38-0.54; shuffled labels 0.76-0.85 / 0.51-0.52 |
+| Replication of [1], adalimumab / etanercept | accuracy 0.88 / 0.81 as published; 0.85 / 0.74 with shuffled labels; 0.36 / 0.55 with genes chosen within folds |
 | Patients for 80% power at AUC 0.65 | about 120 |
 
 ## Discussion
@@ -250,14 +271,14 @@ or -adjusted analyses should be standard.
 Third, AUCs of 0.6-0.65 for a gene signature in a single cohort are not evidence of specific biology. In every cohort, the top 5% of random gene sets of the same size reached 0.62-0.66 or more.
 Reporting a random-gene-set baseline is a simple safeguard; our pipeline does this for any signature.
 
-Fourth, where genes are chosen can decide the result. With thousands of genes and about 40 patients, choosing genes on all
-patients gave 82-84% accuracy, and shuffled labels did about as well. Accuracy at the published level can therefore
-arise with no real signal. This does not show that the published models [1] were affected: their main text does not say where
-genes were chosen, and they report a follow-up test in 9 patients. They also ran a label-shuffling control, in which models
-built on genes from resampled data clearly outperformed models built on genes from shuffled labels. That differs from our finding, and
-the main text does not say whether those shuffled-label models were then scored against true or shuffled labels. This matters,
-because only repeating the whole procedure, scoring included, on shuffled labels reveals selection leakage. It does mean that cross-validated accuracy cannot be
-interpreted unless gene selection is stated to be inside the folds, and a shuffled-label run is a cheap check.
+Fourth, where genes are chosen can decide the result. Following the published description of [1] reproduced its cross-validated
+accuracy, but the same procedure did about as well on shuffled labels, and choosing genes within the training folds removed the
+apparent signal. In our replication, therefore, the cross-validated accuracy of these two RNA models is not evidence that they predict response. The
+label-shuffling control in [1] appeared to rule this out. Its caption does not say which labels the forests were scored on, but the reported drop resembles
+our setting (d), where only the gene choice uses shuffled labels. Such a control cannot reveal selection leakage, because the
+advantage exists only when genes are scored on the same labels that chose them. A label-shuffling control should
+repeat the whole procedure, scoring included. Three points limit this conclusion: we did not test the DNA-methylation models of [1]; their follow-up in 9
+patients is separate evidence that we could not assess; and we inferred their procedure from its written description, not from code.
 
 Fifth, these cohorts are underpowered. The weak NLR signal in blood (pooled AUC 0.58) points in the same direction as a recent clinical report that high baseline NLR is associated with better adalimumab response [4], but showing an effect
 of this size needs several hundred patients. Collaborative cohorts with matched
@@ -268,9 +289,9 @@ heterogeneity is the subject of the test but limits any single estimate. Moderat
 main analysis. The NLR proxy is marker-based and could not be checked against measured differential counts. Many
 configurations were explored in E1-E4; H1-H3 involved no training or model
 selection but were chosen post hoc, after those results were known, and none was preregistered. The two GSE129705 sub-cohorts come from one
-registry. Our gene-level experiment is not an exact replication of [1]: it used an F-test
-rather than a dedicated RNA-seq method, forest settings were our own, and we had not consulted the supplementary methods, so it
-does not show that their reported accuracy is wrong. With 38-42 patients per model it also cannot exclude a modest gene-level signal. A single author carried out the work with AI-written code, and
+registry. Our replication of [1] differed in
+the details listed in Methods, used 50 label shuffles, and selected more genes than published for etanercept (679 vs 555). With 37-41 patients per
+model it cannot exclude a modest gene-level signal. A single author carried out the work with AI-written code, and
 the code has not been independently reviewed.
 
 ## Data availability

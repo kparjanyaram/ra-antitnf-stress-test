@@ -33,7 +33,7 @@ flowchart LR
   T --> V[validate_explain.py<br/>external AUC, SHAP]
   I --> C[calibration.py<br/>calibration + decision curve]
   S --> ST[stress_test.py<br/>any gene signature]
-  Q --> SL[selection_leakage.py<br/>gene choice inside vs outside CV]
+  P --> SL[tao_replication.py, selection_leakage.py<br/>gene choice inside vs outside CV]
   SL --> R
   S --> PW[power.py<br/>sample size]
   V --> R[build_report.py<br/>Word report]
@@ -61,8 +61,8 @@ training at all.
 | Out-of-cohort calibration of NLR proxy | AUC 0.53, Brier 0.253 vs 0.250 base rate: no net clinical benefit |
 | Published 39-gene IFN signature (PMID 42370093), clean cohorts | 0.62 (0.44-0.78) whole blood, 0.49 PBMC |
 | Same signature vs 1,000 random gene sets of equal size | random sets reach 0.62-0.66 (95th pct); p = 0.15 in clean whole blood |
-| Gene-level random forests in the style of Tao 2021 (adalimumab PBMC / etanercept CD4+), genes chosen on all patients | accuracy 0.84 / 0.82, but **shuffled labels score 0.85 / 0.76** |
-| Same models, genes chosen inside each training fold | accuracy 0.38 / 0.54: chance level |
+| Close replication of Tao 2021 (adalimumab PBMC / etanercept CD4+), genes chosen on all patients as described | accuracy 0.88 / 0.81 (published 0.859 / 0.790), but **shuffled labels score 0.85 / 0.74** |
+| Same models, genes chosen inside each training fold | accuracy 0.36 / 0.55: no better than guessing the larger class (0.51 / 0.56) |
 | Power: patients needed for 80% power to show AUC > 0.5 | AUC 0.60: 260; 0.65: 120; 0.70: 70 (discovery cohort had 24% power for 0.60) |
 
 Full tables and figures: `results/`, and the generated report `docs/RA-PGx-ML_Project_Report.docx`.
@@ -73,7 +73,8 @@ Full tables and figures: `results/`, and the generated report `docs/RA-PGx-ML_Pr
 pip install -r requirements.txt          # exact versions: requirements.lock
 bash scripts/run_pipeline.sh             # Day-1 pipeline (~3 h, mostly the permutation test)
 bash scripts/run_day2.sh                 # 4-cohort experiments E1-E4 + H1-H3 (~1 h)
-python src/selection_leakage.py          # gene selection inside vs outside CV (~10 min)
+python src/tao_replication.py            # close replication of Tao 2021 (~40 min; interrupted runs resume)
+python src/selection_leakage.py          # gene selection inside vs outside CV, simplified (~10 min)
 python src/calibration.py                # calibration + decision curve
 python src/power.py                      # sample-size / power curves
 streamlit run app/streamlit_app.py       # explorer: scores vs reference cohorts, no prediction
@@ -109,7 +110,7 @@ Examples: `config/signatures/`.
 
 ## Related work and references
 
-Tao et al. 2021 [1] published GSE138746 with gene-level, per-drug models (85.9% and 79.0% accuracy); `src/selection_leakage.py` follows that approach but is not an exact replication, and the paper's main text does not say whether genes were chosen inside cross-validation (it does report its own shuffled-label control, which favoured its models); GSE33377 comes from Toonen et al. 2012 [7] and GSE15258 from Bienkowska et al. 2009 [8]; GSE129705 comes from Farutin et al. 2019 [2]. Choi et al. 2026 [3] is an 8-cohort blood meta-analysis whose 39-gene signature is benchmarked here on cohorts it did not use. Zhu et al. 2026 [4] report high baseline NLR with better adalimumab response.
+Tao et al. 2021 [1] published GSE138746 with gene-level, per-drug models (85.9% and 79.0% accuracy). Its supplementary methods describe choosing genes on each whole drug cohort before cross-validation; `src/tao_replication.py` follows them closely and `src/selection_leakage.py` is a simplified version for all six drug and cell-type pairs. The paper's DNA-methylation models and 9-patient follow-up were not tested here. GSE33377 comes from Toonen et al. 2012 [7] and GSE15258 from Bienkowska et al. 2009 [8]; GSE129705 comes from Farutin et al. 2019 [2]. Choi et al. 2026 [3] is an 8-cohort blood meta-analysis whose 39-gene signature is benchmarked here on cohorts it did not use. Zhu et al. 2026 [4] report high baseline NLR with better adalimumab response.
 
 1. Tao W, Concepcion AN, Vianen M, et al. Multiomics and machine learning accurately predict clinical response to adalimumab and etanercept therapy in patients with rheumatoid arthritis. Arthritis Rheumatol. 2021. doi:10.1002/art.41516. PMID [32909363](https://pubmed.ncbi.nlm.nih.gov/32909363/).
 2. Farutin V, Prod'homme T, McConnell K, et al. Molecular profiling of rheumatoid arthritis patients reveals an association between innate and adaptive cell populations and response to anti-tumor necrosis factor. Arthritis Res Ther. 2019. doi:10.1186/s13075-019-1999-3. PMID [31647025](https://pubmed.ncbi.nlm.nih.gov/31647025/).

@@ -15,6 +15,7 @@ step "features (shared universe)"; python src/features.py
 step "E1-E4 experiments";    python src/improve.py | tee results/improve_log.txt
 step "H1-H3 hypothesis tests"; python src/hypotheses.py | tee results/hypotheses_log.txt
 step "gene selection inside vs outside CV"; python src/selection_leakage.py | tee results/selection_leakage_log.txt
+step "close Tao 2021 replication"; python src/tao_replication.py | tee results/tao_replication_log.txt
 step "Word report";          python scripts/build_report.py
 cp docs/RA-PGx-ML_Project_Report.docx ../ 2>/dev/null || true   # copy next to the repo for easy opening
 echo; echo "Done $(date +%H:%M). Results: results/improve_*.csv, log: results/improve_log.txt"
