@@ -1,6 +1,7 @@
 # Blood pathway and cell-composition scores do not reliably predict anti-TNF response in rheumatoid arthritis: a four-cohort, cross-tissue evaluation
 
-<!-- DRAFT v0.3, 2026-12-23. Before submission: add the ORCID iD and Zenodo DOI; author to read the whole draft; check the
+<!-- DRAFT v0.3, 2026-12-23. Before submission: read the supplementary methods of [1] and update the gene-selection
+     sections; add the Zenodo DOI; author to read the whole draft; check the
      journal's word limits and AI policy. Build the Word version with scripts/build_manuscript.py. -->
 
 **Author:** K Parjanya Ram
@@ -9,7 +10,7 @@
 
 **Correspondence:** parjanya14@gmail.com
 
-**ORCID:** TODO (16-digit iD)
+**ORCID:** https://orcid.org/0009-0004-2133-7793
 
 ---
 
@@ -130,7 +131,7 @@ NLR proxy used leave-one-cohort-out logistic recalibration.
 
 This experiment was also post hoc. We followed the published gene-level approach [1] where its main text is explicit: one model per
 drug and cell type, good and moderate EULAR responders combined, genes with nominal P < 0.05, and a random forest. The main
-text does not state whether genes were chosen inside or outside cross-validation, and we did not have its supplementary
+text does not state whether genes were chosen inside or outside cross-validation, and we had not consulted its supplementary
 methods. We therefore ran both versions with identical folds (5-fold, 10 repeats) and forests (500 trees, default
 settings), changing only whether genes were chosen once on all patients or again within each training fold. Genes were
 tested with an ANOVA F-test on log2 CPM after a label-blind count filter. For the two models reported as best for RNA in [1]
@@ -197,7 +198,8 @@ p = 0.15, PBMC p = 0.87, circular cohorts p = 0.07-0.26). The 7-gene subset beha
 ### Choosing genes outside cross-validation is enough to produce high accuracy
 
 When genes were chosen on all patients before cross-validation, accuracy was 0.84 for adalimumab PBMC and 0.82 for
-etanercept CD4+ T cells (Table 2), close to the published 85.9% and 79.0% [1]. Shuffled labels gave a mean accuracy of 0.85 and
+etanercept CD4+ T cells (Table 2), close to the published 85.9% and 79.0% [1]. The number of genes selected was also similar (adalimumab
+PBMC 487 vs 549 published; adalimumab CD4+ T cells 700 vs 635). Shuffled labels gave a mean accuracy of 0.85 and
 0.76 under the same procedure, so the real labels did no better than random ones (p = 0.77 and 0.25). When genes were chosen
 within each training fold, accuracy fell to 0.38 and 0.54, against 0.53 and 0.55 for always predicting the larger class, and
 was again no better than shuffled labels (p = 0.79 and 0.45). The same gap appeared in all six drug and cell-type
@@ -251,7 +253,10 @@ Reporting a random-gene-set baseline is a simple safeguard; our pipeline does th
 Fourth, where genes are chosen can decide the result. With thousands of genes and about 40 patients, choosing genes on all
 patients gave 82-84% accuracy, and shuffled labels did about as well. Accuracy at the published level can therefore
 arise with no real signal. This does not show that the published models [1] were affected: their main text does not say where
-genes were chosen, and they also report a follow-up test in 9 patients. It does mean that cross-validated accuracy cannot be
+genes were chosen, and they report a follow-up test in 9 patients. They also ran a label-shuffling control, in which models
+built on genes from resampled data clearly outperformed models built on genes from shuffled labels. That differs from our finding, and
+the main text does not say whether those shuffled-label models were then scored against true or shuffled labels. This matters,
+because only repeating the whole procedure, scoring included, on shuffled labels reveals selection leakage. It does mean that cross-validated accuracy cannot be
 interpreted unless gene selection is stated to be inside the folds, and a shuffled-label run is a cheap check.
 
 Fifth, these cohorts are underpowered. The weak NLR signal in blood (pooled AUC 0.58) points in the same direction as a recent clinical report that high baseline NLR is associated with better adalimumab response [4], but showing an effect
@@ -264,7 +269,7 @@ main analysis. The NLR proxy is marker-based and could not be checked against me
 configurations were explored in E1-E4; H1-H3 involved no training or model
 selection but were chosen post hoc, after those results were known, and none was preregistered. The two GSE129705 sub-cohorts come from one
 registry. Our gene-level experiment is not an exact replication of [1]: it used an F-test
-rather than a dedicated RNA-seq method, forest settings were our own, and the supplementary methods were not available to us, so it
+rather than a dedicated RNA-seq method, forest settings were our own, and we had not consulted the supplementary methods, so it
 does not show that their reported accuracy is wrong. With 38-42 patients per model it also cannot exclude a modest gene-level signal. A single author carried out the work with AI-written code, and
 the code has not been independently reviewed.
 
