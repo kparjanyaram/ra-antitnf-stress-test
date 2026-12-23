@@ -53,7 +53,7 @@ para("30-40% of rheumatoid arthritis (RA) patients do not respond to anti-TNF bi
      "adaptive immune-cell composition explain much of the response. This project tests that tension directly.")
 doc.add_heading("Aims", 2)
 bullets([
-    "Aim 1: re-evaluate the published within-cohort accuracy under leakage-free repeated nested CV with a permutation null.",
+    "Aim 1: evaluate pathway and composition models on the published PBMC cohort with leakage-free repeated nested CV and a permutation null (not a replication of the published gene-level models).",
     "Aim 2: test whether pathway activity adds predictive value beyond immune-cell composition plus serostatus.",
     "Aim 3: test whether PBMC-trained models transfer to whole blood, with and without label-blind cohort alignment.",
 ])

@@ -17,7 +17,7 @@ blood) and 2 platforms (RNA-seq, microarray):
 - calibration and decision-curve analysis.
 
 ## What I found
-- A published ~86% accuracy re-tests at chance (AUC 0.48, permutation p = 0.58).
+- Pathway and cell-composition models do not beat chance in a published PBMC cohort (best nested-CV AUC 0.61; permutation p = 0.58).
 - Pathway scores add nothing beyond cell composition in any setting.
 - A PBMC-trained model reverses direction in whole blood (AUC 0.33), and PBMC training data harms whole-blood prediction.
 - The best within-cohort "transcriptomic" signal collapses to anti-CCP serostatus, which itself does not replicate.

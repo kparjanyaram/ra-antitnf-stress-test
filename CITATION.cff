@@ -3,8 +3,10 @@ message: "If you use this pipeline or the signature stress test, please cite it 
 title: "A leakage-free stress test of blood transcriptomic predictors of anti-TNF response in rheumatoid arthritis"
 type: software
 authors:
-  # TODO: replace with your full name (and ORCID if you have one) before minting a Zenodo DOI
-  - alias: kparjanyaram
+  # add orcid: "https://orcid.org/<16-digit iD>" before minting a Zenodo DOI
+  - given-names: "K Parjanya"
+    family-names: "Ram"
+    affiliation: "Department of Biotechnology, Dayananda Sagar College of Engineering, Bengaluru, India"
 repository-code: "https://github.com/kparjanyaram/ra-antitnf-stress-test"
 license: MIT
 version: 0.3.0
