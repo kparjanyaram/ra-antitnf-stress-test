@@ -4,7 +4,7 @@
 transcriptomic models report 76-86% accuracy. Do blood pathway and cell-composition scores, and a published gene signature, hold up under leakage-free evaluation, a
 second tissue, a second platform, and data they were never trained on?
 
-**Answer (4 public cohorts, 2 tissues, 2 platforms).** None of our models, nor the one published signature we tested, clearly beats chance on unseen data. The weak signals that exist (a neutrophil-to-lymphocyte proxy and
+**Answer (4 public cohorts, 2 tissues, 2 platforms).** None of our models, nor the genes of the two published signatures we tested, clearly beats chance on unseen data. The weak signals that exist (a neutrophil-to-lymphocyte proxy and
 interferon genes) appear only in whole blood. The strongest within-cohort predictor, anti-CCP serostatus, is a
 cohort-selection effect that does not replicate.
 
@@ -61,6 +61,7 @@ training at all.
 | Out-of-cohort calibration of NLR proxy | AUC 0.53, Brier 0.253 vs 0.250 base rate: no net clinical benefit |
 | Published 39-gene IFN signature (PMID 42370093), clean cohorts | 0.62 (0.44-0.78) whole blood, 0.49 PBMC |
 | Same signature vs 1,000 random gene sets of equal size | random sets reach 0.62-0.66 (95th pct); p = 0.15 in clean whole blood |
+| Genes of a published 7-gene signature (PMID 40908203), simple directional score, not the published model | 0.90 in its discovery cohort; 0.54 and 0.41 in 2 whole-blood cohorts it did not use |
 | Close replication of Tao 2021 (adalimumab PBMC / etanercept CD4+), genes chosen on all patients as described | accuracy 0.88 / 0.81 (published 0.859 / 0.790), but **shuffled labels score 0.85 / 0.74** |
 | Same models, genes chosen inside each training fold | accuracy 0.36 / 0.55: no better than guessing the larger class (0.51 / 0.56) |
 | Power: patients needed for 80% power to show AUC > 0.5 | AUC 0.60: 260; 0.65: 120; 0.70: 70 (discovery cohort had 24% power for 0.60) |
@@ -90,7 +91,7 @@ size:
 
 ```bash
 # .txt: one gene symbol per line (all 'up'); or .csv with columns gene,direction (up/down)
-PYTHONPATH=src python src/stress_test.py --genes my_signature.csv --discovery "GSE129705"
+PYTHONPATH=src python src/stress_test.py --genes my_signature.csv --discovery "GSE129705;GSE33377"
 ```
 
 Output (`results/stress_test/<name>.csv`): per-cohort AUC with bootstrap 95% CI, the 95th percentile of random-set

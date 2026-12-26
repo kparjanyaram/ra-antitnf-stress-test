@@ -1,0 +1,5 @@
+cohort,tissue,genes_found,n,responders,auc,ci_low,ci_high,random_set_auc_p95,p_vs_random_sets,note
+GSE138746,"PBMC, RNA-seq",7/7,63,22,0.897,0.802,0.971,0.616,0.001,circular: used in discovery
+GSE129705,"whole blood, RNA-seq",7/7,63,36,0.543,0.4,0.696,0.642,0.613,clean test
+GSE15258,"whole blood, array",7/7,46,24,0.409,0.25,0.587,0.636,0.245,clean test
+GSE33377,"white blood cells, exon array",7/7,42,18,0.514,0.322,0.701,0.653,0.895,circular: used in discovery

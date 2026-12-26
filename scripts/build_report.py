@@ -88,12 +88,11 @@ bullets([
 
 doc.add_heading("5. Timeline", 1)
 table(pd.DataFrame([
-    ["Dec 11-13", "Setup, data ingestion, QC, DE, features, models, validation, SHAP (pulled forward)", "Done / in progress"],
-    ["Dec 16-26", "Exams: no project work", "Planned pause"],
-    ["Dec 27-Jan 2", "Sensitivity analyses (moderate as responder, monocyte/CD4 cell types), robustness checks", "Planned"],
-    ["Jan 3-6", "Deeper external validation, SHAP interpretation write-up", "Planned"],
-    ["Jan 7-8", "run_pipeline.sh polish, Streamlit app deployment", "Planned"],
-    ["Jan 9-10", "README, metrics table, limitations, outreach pitch", "Planned"],
+    ["Dec 11-13", "Setup, data ingestion, QC, DE, features, models, validation, SHAP, experiments E1-E4 and H1-H3", "Done"],
+    ["Dec 16-19", "Public repository, power analysis, signature stress test, preprint draft", "Done"],
+    ["Dec 23", "Corrections, Tao 2021 replication, author details", "Done"],
+    ["Dec 26", "Final review, reference check, second signature", "Done"],
+    ["Next", "Author and guide review, Zenodo DOI, preprint submission", "Pending"],
 ], columns=["Dates", "Work", "Status"]))
 
 doc.add_heading("6. Outcomes so far", 1)
@@ -159,6 +158,9 @@ if st.exists():
     para("Each cohort scored with no training; p_vs_random_sets compares the signature with 1,000 random gene sets of "
          "the same size. Reusable for any signature: src/stress_test.py.")
     table(pd.read_csv(st))
+    para("Genes of the 7-gene signature from PMID 40908203, scored the same way (directions taken from GSE138746; this is not "
+         "the published logistic model).")
+    table(pd.read_csv(st.with_name("seven_gene_PMID40908203.csv")))
 figure("shap_summary.png", "Figure 2. SHAP summary of the pooled full model.")
 figure("shap_waterfall.png", "Figure 3. SHAP breakdown for the most confident predicted non-responder.")
 if (R / "findings.txt").exists():

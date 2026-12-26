@@ -1,6 +1,6 @@
 # Blood pathway and cell-composition scores do not reliably predict anti-TNF response in rheumatoid arthritis: a four-cohort, cross-tissue evaluation
 
-<!-- DRAFT v0.4, 2026-12-23. Before submission: add the Zenodo DOI; author to read the whole draft; check the
+<!-- DRAFT v0.5, 2026-12-26. Before submission: add the Zenodo DOI; author to read the whole draft; check the
      journal's word limits and AI policy. Build the Word version with scripts/build_manuscript.py. -->
 
 **Author:** K Parjanya Ram
@@ -23,18 +23,18 @@ platform.
 **Methods.** We analysed four public baseline cohorts (214 patients, 100 responders): PBMC RNA-seq (GSE138746), whole-blood
 RNA-seq (GSE129705) and two blood microarray cohorts (GSE15258, GSE33377). Pathway and cell-marker scores were computed one
 sample at a time. Elastic net, random forest and XGBoost models were evaluated with repeated nested cross-validation and a
-permutation test, then transferred across cohorts. Three training-free, fixed-direction tests, chosen after the
-initial results, examined serostatus confounding, a neutrophil-to-lymphocyte ratio (NLR) proxy, and a published 39-gene
-signature compared with 1,000 random gene sets. We also tested how much choosing genes outside cross-validation
-inflates gene-level random forests, and estimated the sample sizes needed.
+permutation test, then transferred across cohorts. Fixed-direction tests without training, chosen after the
+initial results, examined serostatus, a neutrophil-to-lymphocyte ratio (NLR) proxy, and two published
+signatures compared with random gene sets. We also tested how choosing genes outside cross-validation
+inflates accuracy, and estimated sample sizes.
 
 **Results.** In PBMC, the best nested-CV AUC was 0.61; in the permutation test it
 scored 0.48 (p = 0.58). Pathway scores added nothing beyond cell composition. The PBMC-trained model reversed direction in
 whole blood (AUC 0.33, 95% CI 0.20-0.47). Leave-one-cohort-out AUCs were 0.28-0.63, with no interval above 0.5. Transfer
 between two whole-blood sub-cohorts (AUC 0.72-0.77) was 0.30-0.50 within anti-CCP-positive patients, consistent with a
-serostatus effect. The NLR proxy gave a weak, non-significant signal in blood (pooled AUC 0.58, 0.49-0.67). In cohorts not
-used to derive it, the 39-gene signature scored 0.62 in whole blood and 0.49 in PBMC, no better than random gene sets
-(p = 0.15 and 0.87). A close replication of a published gene-level method,
+serostatus effect. The NLR proxy was weak and non-significant in blood (pooled AUC 0.58, 0.49-0.67). In cohorts not
+used to derive them, a 39-gene signature scored 0.62 and 0.49, and the genes of a 7-gene signature 0.54 and 0.41 (0.90 in its
+discovery cohort), no better than random gene sets. A close replication of a published gene-level method,
 which chose genes on all patients, reached 88% (adalimumab) and 81% (etanercept) accuracy, but shuffled labels reached
 85% and 74%; choosing genes within training folds gave 36% and 55%. Detecting a true AUC of 0.65 with 80% power requires about 120 patients.
 
@@ -49,11 +49,11 @@ samples.
 Around 30-40% of patients with RA do not achieve a good response to their first TNF inhibitor, and the choice of
 biologic is still made largely by trial and error [5]. Baseline blood gene expression is an attractive source of
 predictive biomarkers because it is minimally invasive and reflects the circulating immune state. Several studies
-have reported transcriptomic predictors of TNFi response, including random-forest models with cross-validated accuracies of 85.9% (adalimumab, PBMC genes) and 79.0% (etanercept, CD4+ T-cell genes) [1], an 8-transcript whole-blood predictor with 89% accuracy [8], and, most recently, an eight-cohort meta-analysis of blood datasets
-that derived a 39-gene interferon-rich signature [3]. Earlier comparisons across GEO datasets found little overlap between published gene lists [6]; when eight published signatures were tested in an independent cohort, only one validated [7]; and a 2026 systematic review judged most models to be at high risk of bias, with internally validated models reporting the highest performance [5].
+have reported transcriptomic predictors of TNFi response, including random-forest models with cross-validated accuracies of 85.9% (adalimumab, PBMC genes) and 79.0% (etanercept, CD4+ T-cell genes) [1], other models built on PBMC [12] or whole blood [11], an 8-transcript whole-blood predictor with 89% accuracy [8], and, most recently, an eight-cohort meta-analysis of blood datasets
+that derived a 39-gene interferon-rich signature [3]. A 7-gene signature developed from two of the public cohorts used here was reported to reach an AUC of 0.85 or higher in external patients [10]. Earlier comparisons across GEO datasets found little overlap between published gene lists [6]; when eight published signatures were tested in an independent cohort, only one validated [7]; and a 2026 systematic review judged most models to be at high risk of bias, with internally validated models reporting the highest performance [5].
 
 Several problems can inflate or distort performance in studies of this kind. First, normalisation, feature selection or tuning on
-the full dataset before cross-validation leaks information from test to training folds. Second, tissue and platform
+the full dataset before cross-validation leaks information from test to training folds, a bias described for gene-expression data more than two decades ago [9]. Second, tissue and platform
 differ between studies (PBMC vs whole blood; RNA-seq vs microarray), and whole blood contains neutrophils that PBMC
 preparations remove, so a signal learned in one tissue may not transfer, or may reverse. Third, clinical covariates
 that differ between cohorts, notably anti-citrullinated protein antibody (anti-CCP) status, can masquerade as
@@ -121,7 +121,9 @@ Directions were taken from the literature and no parameter was fitted; the marke
 
 H1: the published 39-gene recurrent signature and its 7-gene top-ranked subset [3] were scored per sample as the
 mean within-sample z of their genes; cohorts used in the signature's derivation (GSE129705, GSE33377) were flagged as
-circular. Each score was compared with 1,000 random gene sets of equal size (two-sided empirical p). H2: an NLR proxy,
+circular. Each score was compared with 1,000 random gene sets of equal size (two-sided empirical p). The seven genes of a second signature [10] were scored in the same way. Their directions are not
+stated in the text we could read (the preprint version), so we took them from GSE138746, one of its two development cohorts; GSE138746 and GSE33377 were therefore flagged as
+circular. This equal-weight score is not the published logistic model, which includes interaction terms, age and sex. H2: an NLR proxy,
 neutrophil marker score minus the mean of T, B and NK scores, with a fixed direction (higher NLR, better
 response [4]). H3: E3 repeated within anti-CCP-positive patients only. Calibration and decision-curve analysis of the
 NLR proxy used leave-one-cohort-out logistic recalibration.
@@ -132,7 +134,7 @@ These experiments were also post hoc. The supplementary methods of [1] describe 
 whole drug cohort (nominal P < 0.05, mean count > 50) and then using that fixed list as features while random forests were evaluated by
 5-fold cross-validation repeated 100 times. No re-selection of genes within training folds is described.
 
-*Close replication.* For the two models reported as best for RNA (adalimumab PBMC and etanercept CD4+ T cells) we followed those methods:
+**Close replication.** For the two models reported as best for RNA (adalimumab PBMC and etanercept CD4+ T cells) we followed those methods:
 the listed outlier samples were removed, genes with a mean count > 5 were kept, counts were upper-quartile normalised, genes were
 chosen with DESeq2, good and moderate EULAR responders were combined, and forests used mtry = 3. Differences were a Wald
 instead of a likelihood-ratio test (PyDESeq2), 1,001 instead of 10,001 trees, gene symbols instead of Ensembl identifiers, and 5 instead of
@@ -140,7 +142,7 @@ instead of a likelihood-ratio test (PyDESeq2), 1,001 instead of 10,001 trees, ge
 50 times and the whole published procedure repeated, scored against the shuffled labels; and (d) genes chosen with shuffled labels but
 the forest trained and scored on the true labels.
 
-*Simplified version.* To cover all six drug and cell-type combinations, we repeated settings (a) and (b) with an
+**Simplified version.** To cover all six drug and cell-type combinations, we repeated settings (a) and (b) with an
 ANOVA F-test on log2 CPM (P < 0.05), 500 trees and 10 repeats, and ran 200 label shuffles for the two models above.
 
 ### Power analysis
@@ -152,18 +154,18 @@ the Hanley-McNeil standard error.
 ### Software and reproducibility
 
 Python 3.10 with pandas, scikit-learn 1.7, XGBoost 3.2, PyDESeq2 0.5, decoupler 2.1 and SHAP 0.49 (exact versions in
-requirements.lock). The analysis is scripted end to end; data files are checksum-verified.
+requirements.lock). The analysis is scripted end to end (Figure 1); data files are checksum-verified.
 
 ## Results
 
 ### Pathway and composition scores do not predict response in PBMC
 
 No differentially expressed gene reached significance in the pooled or etanercept analyses; one gene (IFIT1B) did in
-adalimumab-treated patients. Across 27 configurations, the best nested-CV AUC was 0.61 (pooled composition, random
+adalimumab-treated patients, and responders did not separate in a principal component analysis (Figure 2). Across 27 configurations, the best nested-CV AUC was 0.61 (pooled composition, random
 forest; 2.5-97.5th percentile of folds 0.28-0.85). On a single 5-fold split the same model scored 0.48 against a
 permutation null mean of 0.49 (p = 0.58). Drug-specific models were no better; etanercept-only models scored
 0.30-0.45, consistent with overfitting with 11 responders. Counting moderate responders as responders (E1) or adding
-blood counts (E2, 0.56-0.62) did not change this.
+blood counts (E2, 0.56-0.62) did not change this. Feature contributions in the pooled full model are shown in Supplementary Figure S1 for completeness.
 
 These results are not a replication of the published models for this cohort [1], which used differentially expressed
 genes rather than pathway and composition scores, modelled each drug separately, and counted moderate responders as
@@ -194,12 +196,16 @@ GSE129705, 74% of anti-CCP-positive and 24% of anti-CCP-negative patients respon
 
 The NLR proxy (H2) scored AUC 0.63, 0.51 and 0.59 in the three blood cohorts (pooled 0.58, 95% CI 0.49-0.67) and 0.43 in
 PBMC, where neutrophils are largely removed. No interval excluded 0.5. Out of cohort its predicted probabilities stayed close to the base rate and were uninformative: AUC 0.53, Brier score 0.253
-vs 0.250 for the base rate, and a maximum net-benefit gain of 0.036 over the better of treating all or no patients.
+vs 0.250 for the base rate, and a maximum net-benefit gain of 0.036 over the better of treating all or no patients (Figure 4).
 
 The published 39-gene signature (H1) scored 0.62 (0.44-0.78) in clean whole blood (GSE15258) and 0.49 in clean PBMC
 (GSE138746), and 0.59-0.68 in the cohorts used to derive it. However, random gene sets of the same size reached AUC
 0.62-0.66 at their 95th percentile in each cohort, and the signature did not beat them in any cohort (clean whole blood
-p = 0.15, PBMC p = 0.87, circular cohorts p = 0.07-0.26). The 7-gene subset behaved similarly.
+p = 0.15, PBMC p = 0.87, circular cohorts p = 0.07-0.26). The 7-gene subset of [3] behaved similarly.
+
+The genes of the second signature [10] scored 0.90 (0.80-0.97) in GSE138746, where they were discovered and where we set their directions, but 0.51 (0.32-0.70)
+in GSE33377, its other development cohort, and 0.54 (0.40-0.70) and 0.41 (0.25-0.59) in the two whole-blood cohorts it did not use (GSE129705 and GSE15258; p = 0.61 and 0.25 against random
+gene sets).
 
 ### Choosing genes outside cross-validation is enough to produce high accuracy
 
@@ -240,7 +246,7 @@ and 0.38-0.54 within folds. Neither differed from shuffled labels in the two mod
 
 ### Current cohorts are underpowered for modest effects
 
-Detecting a true AUC of 0.60, 0.65 or 0.70 with 80% power requires about 260, 120 and 70 patients respectively.
+Detecting a true AUC of 0.60, 0.65 or 0.70 with 80% power requires about 260, 120 and 70 patients respectively (Figure 3).
 The discovery cohort (63 patients) had 24%, 51% and 74% power for these effects; the pooled blood cohorts (151) had
 57% power for AUC 0.60. These figures apply to testing one fixed score; models trained and
 tuned on the same small cohort have less power, so the null nested-CV result does not exclude a learnable predictor. Estimating any AUC to within +-0.05 requires 320-500 patients, more than any cohort analysed here.
@@ -255,12 +261,13 @@ tuned on the same small cohort have less power, so the null nested-CV result doe
 | Sub-cohort transfer, all / anti-CCP+ only | 0.72-0.77 (serostatus +/- composition) / 0.30-0.50 |
 | NLR proxy, pooled blood | 0.58 (0.49-0.67); little net benefit |
 | 39-gene signature, clean whole blood / PBMC | 0.62 / 0.49; not better than random gene sets |
+| Genes of the 7-gene signature [10], discovery PBMC / two unused whole-blood cohorts | 0.90 / 0.54 and 0.41; not better than random gene sets in the unused cohorts |
 | Replication of [1], adalimumab / etanercept | accuracy 0.88 / 0.81 as published; 0.85 / 0.74 with shuffled labels; 0.36 / 0.55 with genes chosen within folds |
 | Patients for 80% power at AUC 0.65 | about 120 |
 
 ## Discussion
 
-Under leakage-free evaluation, none of the models trained here, nor the one published signature we tested, clearly beat chance on data it had not seen. Five observations may help explain why reported accuracies do not always generalise.
+Under leakage-free evaluation, none of the models trained here, nor the genes of the two published signatures we tested, clearly beat chance on data it had not seen. Five observations may help explain why reported accuracies do not always generalise.
 
 First, tissue matters. Whole blood contains neutrophils that PBMC preparations largely remove,
 and the composition-response association learned in PBMC reversed in whole blood. A neutrophil contribution is a plausible explanation, which we did not test directly. Pooling tissues usually made predictions worse. Validation should match the tissue and platform intended for clinical use.
@@ -276,7 +283,8 @@ accuracy, but the same procedure did about as well on shuffled labels, and choos
 apparent signal. In our replication, therefore, the cross-validated accuracy of these two RNA models is not evidence that they predict response. The
 label-shuffling control in [1] appeared to rule this out. Its caption does not say which labels the forests were scored on, but the reported drop resembles
 our setting (d), where only the gene choice uses shuffled labels. Such a control cannot reveal selection leakage, because the
-advantage exists only when genes are scored on the same labels that chose them. A label-shuffling control should
+advantage exists only when genes are scored on the same labels that chose them. This bias is well known [9]; our contribution is to show its likely size in
+a public RA dataset. A label-shuffling control should
 repeat the whole procedure, scoring included. Three points limit this conclusion: we did not test the DNA-methylation models of [1]; their follow-up in 9
 patients is separate evidence that we could not assess; and we inferred their procedure from its written description, not from code.
 
@@ -289,7 +297,8 @@ heterogeneity is the subject of the test but limits any single estimate. Moderat
 main analysis. The NLR proxy is marker-based and could not be checked against measured differential counts. Many
 configurations were explored in E1-E4; H1-H3 involved no training or model
 selection but were chosen post hoc, after those results were known, and none was preregistered. The two GSE129705 sub-cohorts come from one
-registry. Our replication of [1] differed in
+registry. Our score for the genes of [10] tests
+whether their direction of effect carries over, not the published model, whose reported external validation we could not repeat because those cohorts were not among our data. Our replication of [1] differed in
 the details listed in Methods, used 50 label shuffles, and selected more genes than published for etanercept (679 vs 555). With 37-41 patients per
 model it cannot exclude a modest gene-level signal. A single author carried out the work with AI-written code, and
 the code has not been independently reviewed.
@@ -317,14 +326,18 @@ direction. Claude is not an author.
 
 ## References
 
-1. Tao W, Concepcion AN, Vianen M, et al. Multiomics and machine learning accurately predict clinical response to adalimumab and etanercept therapy in patients with rheumatoid arthritis. Arthritis Rheumatol. 2021. doi:10.1002/art.41516
-2. Farutin V, Prod'homme T, McConnell K, et al. Molecular profiling of rheumatoid arthritis patients reveals an association between innate and adaptive cell populations and response to anti-tumor necrosis factor. Arthritis Res Ther. 2019. doi:10.1186/s13075-019-1999-3
-3. Choi Y, Kim T, Kim HJ, Lee D, Lee KE. Blood-based gene signatures associated with therapeutic response to anti-TNF therapy in rheumatoid arthritis: a combined meta-analytical and machine learning approach. EULAR Rheumatol Open. 2026. doi:10.1016/j.ero.2025.11.022
-4. Zhu J, Hu J, Dai S, et al. High baseline neutrophil-to-lymphocyte ratio is associated with better adalimumab response in patients with rheumatoid arthritis. J Int Med Res. 2026. doi:10.1177/03000605261457287
-5. Boumechache M, Dilekh T, Malki I, Slimani S. Machine learning and artificial intelligence for predicting anti-TNF treatment response in rheumatoid arthritis: a systematic review. Clin Rheumatol. 2026. doi:10.1007/s10067-026-08525-w
-6. Kim TH, Choi SJ, Lee YH, Song GG, Ji JD. Gene expression profile predicting the response to anti-TNF treatment in patients with rheumatoid arthritis; analysis of GEO datasets. Joint Bone Spine. 2014. doi:10.1016/j.jbspin.2014.01.013
-7. Toonen EJ, Gilissen C, Franke B, et al. Validation study of existing gene expression signatures for anti-TNF treatment in patients with rheumatoid arthritis. PLoS One. 2012. doi:10.1371/journal.pone.0033199
-8. Bienkowska JR, Dalgin GS, Batliwalla F, et al. Convergent Random Forest predictor: methodology for predicting drug response from genome-scale data applied to anti-TNF response. Genomics. 2009. doi:10.1016/j.ygeno.2009.08.008
+1. Tao W, Concepcion AN, Vianen M, et al. Multiomics and machine learning accurately predict clinical response to adalimumab and etanercept therapy in patients with rheumatoid arthritis. Arthritis Rheumatol. 2021;73(2):212-222. doi:10.1002/art.41516
+2. Farutin V, Prod'homme T, McConnell K, et al. Molecular profiling of rheumatoid arthritis patients reveals an association between innate and adaptive cell populations and response to anti-tumor necrosis factor. Arthritis Res Ther. 2019;21(1):216. doi:10.1186/s13075-019-1999-3
+3. Choi Y, Kim T, Kim HJ, Lee D, Lee KE. Blood-based gene signatures associated with therapeutic response to anti-TNF therapy in rheumatoid arthritis: a combined meta-analytical and machine learning approach. EULAR Rheumatol Open. 2026;2(1):69-78. doi:10.1016/j.ero.2025.11.022
+4. Zhu J, Hu J, Dai S, et al. High baseline neutrophil-to-lymphocyte ratio is associated with better adalimumab response in patients with rheumatoid arthritis. J Int Med Res. 2026;54(6):3000605261457287. doi:10.1177/03000605261457287
+5. Boumechache M, Dilekh T, Malki I, Slimani S. Machine learning and artificial intelligence for predicting anti-TNF treatment response in rheumatoid arthritis: a systematic review. Clin Rheumatol. 2026 (online ahead of print). doi:10.1007/s10067-026-08525-w
+6. Kim TH, Choi SJ, Lee YH, Song GG, Ji JD. Gene expression profile predicting the response to anti-TNF treatment in patients with rheumatoid arthritis; analysis of GEO datasets. Joint Bone Spine. 2014;81(4):325-330. doi:10.1016/j.jbspin.2014.01.013
+7. Toonen EJ, Gilissen C, Franke B, et al. Validation study of existing gene expression signatures for anti-TNF treatment in patients with rheumatoid arthritis. PLoS One. 2012;7(3):e33199. doi:10.1371/journal.pone.0033199
+8. Bienkowska JR, Dalgin GS, Batliwalla F, et al. Convergent Random Forest predictor: methodology for predicting drug response from genome-scale data applied to anti-TNF response. Genomics. 2009;94(6):423-432. doi:10.1016/j.ygeno.2009.08.008
+9. Ambroise C, McLachlan GJ. Selection bias in gene extraction on the basis of microarray gene-expression data. Proc Natl Acad Sci U S A. 2002;99(10):6562-6566. doi:10.1073/pnas.102102699
+10. Santiago-Lamelas L, Castro-Santos P, deAndrés-Galiana EJ, et al. Identification of a novel transcriptome signature for predicting the response to anti-TNF-α treatment in patients with rheumatoid arthritis. Ann Rheum Dis. 2026;85(1):128-137. doi:10.1016/j.ard.2025.08.003
+11. Yap CF, Nair N, Morgan AW, et al. Identifying predictive biomarkers of response in patients with rheumatoid arthritis treated with adalimumab using machine learning analysis of whole-blood transcriptomics data. Arthritis Rheumatol. 2025;77(12):1663-1672. doi:10.1002/art.43255
+12. Yoosuf N, Maciejewski M, Ziemek D, et al. Early prediction of clinical response to anti-TNF treatment using multi-omics and machine learning in rheumatoid arthritis. Rheumatology (Oxford). 2022;61(4):1680-1689. doi:10.1093/rheumatology/keab521
 
 ## Figure legends
 

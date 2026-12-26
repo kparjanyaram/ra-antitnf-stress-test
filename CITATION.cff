@@ -9,6 +9,6 @@ authors:
     affiliation: "Department of Biotechnology, Dayananda Sagar College of Engineering, Bengaluru, India"
 repository-code: "https://github.com/kparjanyaram/ra-antitnf-stress-test"
 license: MIT
-version: 0.3.0
-date-released: "2026-12-19"
+version: 0.5.0
+date-released: "2026-12-26"
 keywords: [rheumatoid arthritis, anti-TNF, transcriptomics, machine learning, reproducibility, GEO]
